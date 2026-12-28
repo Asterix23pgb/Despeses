@@ -49,12 +49,34 @@ async function sync(){
 const sincronitza=()=>cua=cua.then(sync);
 window.desa=()=>{if(!K)return;cua=cua.then(desaCau);estat('Pendent de sincronitzar');clearTimeout(tmr);tmr=setTimeout(sincronitza,800)};
 
+// Face ID / empremta (passkey amb PRF), per dispositiu
+let RAW=null,pendent=null;
+const bk=()=>'bio_'+ses.uid,bio=()=>{try{return JSON.parse(localStorage.getItem(bk()))}catch(e){return null}};
+const ubic=()=>$('bio').textContent=bio()?'Desactivar Face ID en aquest dispositiu':'Activar Face ID / empremta';
+async function prf(id,salt){
+ const c=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub(id)}],userVerification:'required',extensions:{prf:{eval:{first:ub(salt)}}}}});
+ const r=c.getClientExtensionResults().prf?.results?.first;
+ if(!r)throw new Error('Aquest dispositiu o navegador no permet desbloquejar amb Face ID. Fes servir la contrasenya.');return r}
+async function desaBio(id,salt,sortida){localStorage.setItem(bk(),JSON.stringify({id,salt,d:await seal(await aes(sortida),RAW)}));pendent=null;ubic();await ask('Face ID activat en aquest dispositiu.',{info:1})}
+async function obreBio(row){const b=bio();await entra(await open_(await aes(await prf(b.id,b.salt)),b.d),row)}
+$('bio').onclick=async()=>{try{
+ if(bio()){localStorage.removeItem(bk());ubic();return ask('Face ID desactivat. Pots esborrar la clau d’accés des de la configuració del dispositiu.',{info:1})}
+ if(pendent)return await desaBio(pendent.id,pendent.salt,await prf(pendent.id,pendent.salt));
+ if(!window.PublicKeyCredential)throw new Error('Aquest navegador no admet Face ID.');
+ const salt=rnd(32);
+ const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Dashboard despeses'},user:{id:rnd(16),name:ses.email,displayName:ses.email},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'preferred',userVerification:'required'},extensions:{prf:{eval:{first:salt}}}}});
+ const ext=c.getClientExtensionResults().prf,id=b64(c.rawId);
+ if(ext?.results?.first)return await desaBio(id,b64(salt),ext.results.first);
+ if(ext?.enabled===false)throw new Error('Aquest dispositiu no permet desbloquejar amb Face ID.');
+ pendent={id,salt:b64(salt)};$('bio').textContent='Confirmar Face ID';await ask('Falta un pas: prem «Confirmar Face ID».',{info:1})
+ }catch(e){ask(e.name==='NotAllowedError'?'S’ha cancel·lat.':e.message,{info:1})}};
+
 // pantalles d'accés
 const lk=$('lk');
 function pantalla(titol,camps,botons,text=''){
  lk.innerHTML=`<h2>${titol}</h2><p>${text}</p><form>${camps.map(([id,l,type])=>`<label>${l}<input id="${id}" type="${type}" required></label>`).join('')}<p id="err" style="color:#C62828"></p><div class="bar">${botons.map(([l],i)=>`<button type="${i?'button':'submit'}" class="${i?'s':''}">${l}</button>`).join('')}</div></form>`;
  const f=lk.querySelector('form'),bt=[...f.querySelectorAll('button')];
- const fes=async fn=>{bt.forEach(b=>b.disabled=true);$('err').textContent='';try{await fn()}catch(e){if($('err'))$('err').textContent=e.name==='OperationError'?'Contrasenya o codi incorrecte.':e.message}bt.forEach(b=>b.disabled=false)};
+ const fes=async fn=>{bt.forEach(b=>b.disabled=true);$('err').textContent='';try{await fn()}catch(e){if($('err'))$('err').textContent=e.name==='NotAllowedError'?'S’ha cancel·lat.':e.name==='OperationError'?'Contrasenya o codi incorrecte.':e.message}bt.forEach(b=>b.disabled=false)};
  f.onsubmit=e=>{e.preventDefault();fes(botons[0][1])};
  bt.slice(1).forEach((b,i)=>b.onclick=()=>fes(botons[i+1][1]));
  if(!lk.open)lk.showModal()}
@@ -69,9 +91,9 @@ function compte(){
 function novaContrasenya(){const a=val('k1');if(a.length<10)throw new Error('Mínim 10 caràcters.');if(a!==val('k2'))throw new Error('Les dues contrasenyes no coincideixen.');return a}
 const NOVA=[['k1','Contrasenya d’encriptació','password'],['k2','Repeteix-la','password']];
 async function entra(raw,row){
- K=await aes(raw);let c=null;try{c=JSON.parse(localStorage.getItem(cau()))}catch(e){}
+ RAW=raw;K=await aes(raw);let c=null;try{c=JSON.parse(localStorage.getItem(cau()))}catch(e){}
  if(c){S=await dec(c.data);B=await dec(c.base);V=c.v}else{S=await dec(row.data);B=copia(S);V=row.version}
- KEYS=row?.keys||c.keys;lk.close();view=S.m.at(-1)||'g';await sincronitza();mesNuevo();view=S.m.at(-1);render()}
+ KEYS=row?.keys||c.keys;lk.close();ubic();view=S.m.at(-1)||'g';await sincronitza();mesNuevo();view=S.m.at(-1);render()}
 async function desbloqueig(){
  let row=null,c=null;try{c=JSON.parse(localStorage.getItem(cau()))}catch(e){}
  try{row=await fila()}catch(e){if(!c)throw e}
@@ -79,7 +101,7 @@ async function desbloqueig(){
  if(!keys)return crea();
  pantalla('Desbloqueja les teves dades',[['k1','Contrasenya d’encriptació','password']],[
   ['Desbloquejar',async()=>entra(await desembolica(val('k1'),keys.p),row)],
-  ['L’he oblidada',async()=>recupera(row)],['Tancar sessió',surt]],esc(ses.email))}
+  ...(bio()?[['Entrar amb Face ID',()=>obreBio(row)]]:[]),['L’he oblidada',async()=>recupera(row)],['Tancar sessió',surt]],esc(ses.email))}
 function crea(){
  pantalla('Crea la contrasenya d’encriptació',NOVA,[['Continuar',async()=>{
   const pw=novaContrasenya(),raw=rnd(32),codi=[...rnd(20)].map(x=>x.toString(16).padStart(2,'0')).join('').match(/.{8}/g).join('-');
@@ -93,7 +115,7 @@ function recupera(row){
  pantalla('Recupera l’accés',[['cr','Codi de recuperació','text'],...NOVA],[['Recuperar',async()=>{
   const raw=await desembolica(val('cr').trim().toLowerCase(),row.keys.r),keys={p:await embolica(novaContrasenya(),raw),r:row.keys.r};
   await api('/rest/v1/caixes?user_id=eq.'+ses.uid,{method:'PATCH',body:{keys}});row.keys=keys;await entra(raw,row)}],['Enrere',desbloqueig]])}
-function surt(){localStorage.removeItem(cau());localStorage.removeItem('sessio');location.reload()}
+function surt(){localStorage.removeItem(bk());localStorage.removeItem(cau());localStorage.removeItem('sessio');location.reload()}
 $('out').onclick=async()=>{await sincronitza();if(JSON.stringify(S)!==JSON.stringify(B)&&!await ask('Hi ha canvis sense sincronitzar que es perdran. Vols sortir igualment?'))return;surt()};
 $('del').onclick=async()=>{if(await ask('Vols esborrar el compte i totes les dades? No es pot desfer.'))try{await api('/rest/v1/rpc/esborrar_compte',{method:'POST',body:{}});surt()}catch(e){ask(e.message,{info:1})}};
 window.addEventListener('focus',sincronitza);window.addEventListener('online',sincronitza);

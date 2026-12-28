@@ -41,6 +41,25 @@ td:nth-child(7){grid-area:4/1/5/4}td:nth-child(7) .s{display:none}
 dialog#dg{width:100%;max-width:100%;margin:auto 0 0;border-radius:16px 16px 0 0;max-height:92%}input,select{font-size:16px;padding:10px}
 .ch div{flex:0 0 calc((100% - 70px)/6);min-width:48px}.ch{gap:14px}.ch .bs,.ch .bs i{width:18px}}
 #lk{width:min(420px,94vw)}#lk::backdrop{background:#DFE9F5}
+/* estil Apple */
+:root{--d:#1d1d1f;--a:#1d1d1f;--l:#d2d2d7;--bg:#f5f5f7;--blau:#0066cc;--ombra:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.08)}
+body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Inter,sans-serif;letter-spacing:-.01em;background:var(--bg)}
+h1{font-size:34px;font-weight:600;letter-spacing:-.02em}h2{font-size:19px;font-weight:600}
+button{background:var(--blau);border:1px solid var(--blau);border-radius:980px;padding:9px 18px;font-size:15px;transition:transform .12s}
+button:active{transform:scale(.95)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #0071e3;outline-offset:2px}
+button.s{background:rgba(255,255,255,.8);color:var(--blau);border-color:var(--l)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;gap:6px;border:0;padding:8px;border-radius:980px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:var(--ombra)}
+nav button,nav button.on{border-radius:980px}nav button{background:transparent;border-color:transparent;color:var(--d)}nav button.on{background:var(--d);color:#fff}
+.c{border:0;border-radius:18px;padding:20px;box-shadow:var(--ombra);margin-bottom:18px}.g{gap:14px;margin-bottom:18px}.g .c.k{padding:14px 10px}
+.k span{background:none;color:#6e6e73;font-size:14px;font-weight:600;padding:0}.g .k b.n{font-size:26px;letter-spacing:-.02em;padding:6px 0 0}
+.t{background:#ececf0;height:10px}td,th{border-color:#f0f0f0}th{font-size:13px;color:#6e6e73}small{color:#6e6e73}
+input,select{border-radius:12px;background:#fff;padding:10px 12px}label{color:var(--d);font-weight:600}
+dialog{border:0;border-radius:22px;padding:24px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#lk::backdrop{background:var(--bg)}
+#tip{border:0;box-shadow:var(--ombra);color:var(--d)}tr.sel{background:#e3efff!important}
+@media(max-width:700px){h1{font-size:28px}.g .k b.n{font-size:21px}
+tr[data-r]{border:0;border-radius:14px;background:#f7f7f9}
+.w::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid #e0e0e0;z-index:4}}
 </style></head><body><div class="w">
 <div class="bar top"><h1>Les meves despeses</h1><div class="bar">
 <button class="af" data-a="in" title="Ctrl + Alt + +">+ Sumar ingrés</button><button class="af af2" data-a="out" title="Ctrl + Alt + -">− Sumar despesa</button>
