@@ -39,7 +39,7 @@ async function sync(){
  if(!K)return;
  try{for(let i=0;i<3;i++){
   const row=await fila();if(!row)return;
-  if(row.version!==V){const R=await dec(row.data);S=fusiona(B,S,R);B=R;V=row.version;KEYS=row.keys;if(!S.m.includes(view)&&view!=='g')view=S.m.at(-1);render()}
+  KEYS=row.keys;if(row.version!==V){const R=await dec(row.data);S=fusiona(B,S,R);B=R;V=row.version;KEYS=row.keys;if(!S.m.includes(view)&&view!=='g')view=S.m.at(-1);render()}
   const snap=JSON.stringify(S);
   if(snap===JSON.stringify(B))break;
   const res=await api(`/rest/v1/caixes?user_id=eq.${ses.uid}&version=eq.${V}`,{method:'PATCH',prefer:'return=representation',body:{data:await enc(JSON.parse(snap)),version:V+1,updated_at:new Date().toISOString()}});
@@ -123,3 +123,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronitz
 setInterval(()=>{if(!document.hidden)sincronitza()},30000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 (async()=>{if(!ses)return compte();try{await desbloqueig()}catch(e){compte();$('err').textContent=e.message}})();
+try{indexedDB.deleteDatabase('despeses')}catch(e){}
+// contrasenyes
+const nouCodi=()=>[...rnd(20)].map(x=>x.toString(16).padStart(2,'0')).join('').match(/.{8}/g).join('-');
+function contrasenyes(){
+ const tanca=['Cancel·lar',()=>lk.close()];
+ const desaKeys=async keys=>{await api('/rest/v1/caixes?user_id=eq.'+ses.uid,{method:'PATCH',body:{keys}});KEYS=keys;await desaCau()};
+ const fet=async()=>{lk.close();await ask('Contrasenya canviada.',{info:1})};
+ const actual=async()=>desembolica(val('k0'),(await fila()).keys.p);
+ const K0=['k0','Contrasenya actual d’encriptació','password'];
+ pantalla('Contrasenyes',[],[
+  ['Canviar la d’encriptació',()=>pantalla('Canviar la d’encriptació',[K0,...NOVA],[['Desar',async()=>{const raw=await actual();await desaKeys({p:await embolica(novaContrasenya(),raw),r:KEYS.r});await fet()}],tanca])],
+  ['Canviar la del compte',()=>pantalla('Canviar la del compte',[['np','Nova contrasenya del compte','password']],[['Desar',async()=>{if(val('np').length<10)throw new Error('Mínim 10 caràcters.');await api('/auth/v1/user',{method:'PUT',body:{password:val('np')}});await fet()}],tanca])],
+  ['Nou codi de recuperació',()=>pantalla('Nou codi de recuperació',[K0],[['Continuar',async()=>{const raw=await actual(),codi=nouCodi();
+    pantalla('Desa el codi de recuperació',[],[['Ja l’he desat',async()=>{await desaKeys({p:KEYS.p,r:await embolica(codi,raw)});lk.close()}],tanca],`El codi anterior deixarà de funcionar.<br><br><b style="user-select:all">${codi}</b>`)}],tanca])],
+  tanca])}
